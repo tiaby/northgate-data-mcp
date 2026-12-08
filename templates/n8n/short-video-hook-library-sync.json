@@ -1,0 +1,309 @@
+{
+  "name": "Northgate Data | Send short-video hooks to Slack and return them as JSON",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f57a1f48-5882-4c3d-bdf2-73892597d187",
+      "name": "Receive video URLs",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "northgate-short-video-hooks",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "75930d6b-0971-4939-b7b2-a0219037321a",
+      "notes": "Select a separate Header Auth credential for callers of this webhook."
+    },
+    {
+      "id": "a9b1da62-03f7-4c6a-8cd3-b07fd7727ef5",
+      "name": "Test with sample video",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d9a33b61-8240-47f5-8d54-aa91c6096775",
+      "name": "Validate video URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst urls = $('Receive video URLs').isExecuted ? input.body?.urls : ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'];\nconst publicVideo = /^https?:\\/\\/(?:(?:www\\.|m\\.)?(?:youtube\\.com|instagram\\.com)|youtu\\.be|(?:www\\.|m\\.|vm\\.|vt\\.)?tiktok\\.com)\\/\\S+$/i;\nif (!Array.isArray(urls) || urls.length < 1 || urls.length > 25 ||\n    urls.some(url => typeof url !== 'string' || !publicVideo.test(url))) {\n  throw new Error('Expected 1 to 25 public YouTube, TikTok or Instagram video URLs.');\n}\nreturn [{ json: { urls } }];"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "e7587424-beb4-49e1-97ba-5aaa7dd61461",
+      "name": "Run Short Video Intel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/northgate-data~short-video-intel/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"urls\": {{ JSON.stringify($json.urls) }},\n  \"preferredLanguages\": [\n    \"en\"\n  ],\n  \"includeTimestamps\": true,\n  \"includeScriptAnalysis\": true,\n  \"proxyConfiguration\": {\n    \"useApifyProxy\": true,\n    \"apifyProxyGroups\": [\n      \"RESIDENTIAL\"\n    ]\n  }\n}",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Select a Header Auth credential named Authorization with value Bearer followed by your Apify token. Set up a test run and error notifications before publishing. Recover missed deliveries from the completed Actor dataset.",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "d0365d21-3c78-4697-922e-cec4d1efc972",
+      "name": "Build hook library",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an Apify dataset array');\n\nconst hooks = rows.filter(row => row.recordType === 'script_intel').map(row => ({\n  url: row.url,\n  title: row.title,\n  openingHookText: row.openingHookText,\n  hookPattern: row.hookPattern,\n  wordsPerMinute: row.wordsPerMinute,\n  pacingLabel: row.pacingLabel,\n  ctaTypes: row.ctaTypes,\n  ctaLines: row.ctaLines,\n}));\nif (!hooks.length) {\n  return [{ json: { hook: null, text: 'No script intelligence was available for these videos.' } }];\n}\nreturn hooks.map(hook => ({\n  json: {\n    hook,\n    text: [\n      hook.title || 'Video hook',\n      hook.url,\n      'Opening hook: ' + (hook.openingHookText || 'unavailable'),\n      'Pattern: ' + hook.hookPattern,\n      'Pacing: ' + (hook.wordsPerMinute == null ? 'WPM unavailable' : hook.wordsPerMinute + ' WPM') + ' (' + hook.pacingLabel + ')',\n      'CTAs: ' + (hook.ctaTypes?.join(', ') || 'none detected'),\n      ...(hook.ctaLines || []),\n    ].join('\\n').slice(0, 3500),\n  },\n}));"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c9677fd2-c895-4d92-82a6-11d63c3d66f3",
+      "name": "Post hooks to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NORTHGATE_SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ text: $json.text, mrkdwn: false, unfurl_links: false, unfurl_media: false }) }}",
+        "options": {
+          "timeout": 15000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1100
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "b2a23cec-8666-4f8d-bf0a-6ee02f1b1392",
+      "name": "Return hook library",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1300,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({ hooks: $('Build hook library').all().map(item => item.json.hook).filter(Boolean) }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "afb8f88e-887e-4d4a-a01d-579d54b696ff",
+      "name": "Return invalid input",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        520,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\": \"invalid_urls\", \"message\": \"Provide 1 to 25 public YouTube, TikTok or Instagram video URLs in urls.\"}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "f4359657-96fd-4c98-9111-0ee8af9dabdc",
+      "name": "Return processing failure",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1300,
+        240
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\": \"processing_failed\", \"message\": \"Could not complete video analysis or Slack delivery.\"}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    },
+    {
+      "id": "fe2931dd-ff6a-4dcf-8a1a-8cd08beec4b2",
+      "name": "Record processing failure",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        240
+      ],
+      "parameters": {
+        "errorMessage": "Video analysis or Slack delivery did not complete."
+      }
+    }
+  ],
+  "connections": {
+    "Receive video URLs": {
+      "main": [
+        [
+          {
+            "node": "Validate video URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with sample video": {
+      "main": [
+        [
+          {
+            "node": "Validate video URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate video URLs": {
+      "main": [
+        [
+          {
+            "node": "Run Short Video Intel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return invalid input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Short Video Intel": {
+      "main": [
+        [
+          {
+            "node": "Build hook library",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return processing failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build hook library": {
+      "main": [
+        [
+          {
+            "node": "Post hooks to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return processing failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post hooks to Slack": {
+      "main": [
+        [
+          {
+            "node": "Return hook library",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return processing failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return processing failure": {
+      "main": [
+        [
+          {
+            "node": "Record processing failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  }
+}

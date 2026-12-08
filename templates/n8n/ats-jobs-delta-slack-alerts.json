@@ -1,0 +1,148 @@
+{
+  "name": "Northgate Data | Send ATS job changes and hiring signals to Slack",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b6ac854f-2813-4c7f-99b8-000000000001",
+      "name": "Every 24 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b6ac854f-2813-4c7f-99b8-000000000002",
+      "name": "Run ATS Jobs Delta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/northgate-data~ats-jobs-delta/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"targets\": [\n    \"ashby:linear\"\n  ],\n  \"mode\": \"delta\",\n  \"emitOnlyChanges\": true,\n  \"includeHiringSignals\": true,\n  \"maxJobsPerCompany\": 10,\n  \"stateStoreName\": \"northgate-ats-n8n-alerts\"\n}",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Select a Header Auth credential named Authorization with value Bearer followed by your Apify token. Set up a test run and error notifications before publishing. Recover missed deliveries from the completed Actor dataset."
+    },
+    {
+      "id": "b6ac854f-2813-4c7f-99b8-000000000003",
+      "name": "Keep new jobs and hiring signals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an Apify dataset array');\n\nreturn rows.filter(row =>\n  (row.recordType === 'job' && row.deltaStatus === 'new') ||\n  row.recordType === 'hiring_signal'\n).map(json => ({ json }));"
+      }
+    },
+    {
+      "id": "b6ac854f-2813-4c7f-99b8-000000000004",
+      "name": "Post alerts to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NORTHGATE_SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({\n  text: $json.recordType === 'job'\n    ? ['New job at ' + $json.companyName + ': ' + $json.title, $json.jobUrl].filter(Boolean).join('\\n')\n    : 'Hiring signal for ' + $json.companyName + ': ' + $json.totalActiveJobs + ' active, ' + $json.newJobsCount + ' new, ' + $json.closedJobsCount + ' closed' + ($json.boardFetchComplete === false ? ' (partial board fetch)' : ''),\n  mrkdwn: false,\n  unfurl_links: false,\n  unfurl_media: false\n}) }}",
+        "options": {
+          "timeout": 15000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1100
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Every 24 hours": {
+      "main": [
+        [
+          {
+            "node": "Run ATS Jobs Delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ATS Jobs Delta": {
+      "main": [
+        [
+          {
+            "node": "Keep new jobs and hiring signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep new jobs and hiring signals": {
+      "main": [
+        [
+          {
+            "node": "Post alerts to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  }
+}

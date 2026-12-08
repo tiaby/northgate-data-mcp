@@ -1,0 +1,36 @@
+# Northgate Data MCP Suite
+
+> Catalog of ten zero-browser Apify Actors for hiring, ads, creator research, SEO, clinical study updates, and SEC filings. Actor calls use Pay-Per-Event pricing via Apify’s MCP server.
+
+Base URL: https://raw.githubusercontent.com/tiaby/northgate-data-mcp/main/
+
+## Pricing and setup
+
+- [Pay-Per-Event pricing](pricing.md): USD per event, free-plan caps, price verification, and monthly examples.
+- [Claude Desktop configuration](mcp/claude-desktop-config.json): Hosted HTTPS bridge and local stdio.
+- [Cursor configuration](mcp/cursor-mcp.json): Streamable HTTP.
+- [VS Code configuration](mcp/vscode-mcp.json): Streamable HTTP workspace settings.
+
+## Apify Store catalog
+
+- [ATS Jobs Delta](https://apify.com/northgate-data/ats-jobs-delta): Track openings, updates, closures, and hiring mix.
+- [Short Video Intel](https://apify.com/northgate-data/short-video-intel): Compare available captions, opening hooks, pacing, and calls to action.
+- [Google Ads Intel](https://apify.com/northgate-data/google-ads-intel): Compare creative formats and observe changes and longevity.
+- [YouTube Channel Outliers](https://apify.com/northgate-data/youtube-channel-outliers): Find uploads with 2× or 5× the channel sample median views.
+- [App Reviews Intel](https://apify.com/northgate-data/app-reviews-intel): Track new feedback, recurring complaints, and sampled ratings by version.
+- [News Brand Monitor](https://apify.com/northgate-data/news-brand-monitor): Follow new mentions, coverage patterns, and source summaries.
+- [Site SEO Tech Intel](https://apify.com/northgate-data/site-seo-tech-intel): Check indexability signals, crawler directives, and visible technology changes.
+- [Podcast Intel](https://apify.com/northgate-data/podcast-intel): Track new episodes and find sponsor, promo-code, and guest cues.
+- [Clinical Trials Intel](https://apify.com/northgate-data/clinical-trials-intel): Follow sponsor activity, recruiting status, and milestone changes.
+- [SEC EDGAR Signals](https://apify.com/northgate-data/sec-edgar-signals): Find new 8-K, Form 4, and Form D filings.
+
+## Buyer guides
+
+- [Competitor intelligence stack](guides/competitor-intelligence-stack.md): Combine hiring, Google Ads, technical SEO, and news on one watchlist.
+- [AI agent MCP data tools](guides/ai-agent-mcp-data-tools.md): Select scope, transport, and inputs in Claude Desktop and Cursor.
+- [Public filings and clinical trials API](guides/public-filings-and-clinical-trials-api.md): Track SEC EDGAR filings and NIH study changes with stable record identifiers.
+
+## Optional
+
+- [n8n templates](templates/n8n/README.md): Import Slack alerts, an ads digest, and a video hook webhook.
+- [Make template](templates/make/README.md): Import scheduled ATS-to-Slack monitoring.

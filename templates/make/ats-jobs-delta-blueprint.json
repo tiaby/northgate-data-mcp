@@ -1,0 +1,158 @@
+{
+  "name": "Northgate Data | Send ATS job changes and hiring signals to Slack",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:MakeRequest",
+      "version": 4,
+      "parameters": {
+        "authenticationType": "apiKey"
+      },
+      "mapper": {
+        "url": "https://api.apify.com/v2/acts/northgate-data~ats-jobs-delta/run-sync-get-dataset-items",
+        "method": "post",
+        "contentType": "json",
+        "inputMethod": "jsonString",
+        "jsonStringBodyContent": "{\n  \"targets\": [\n    \"ashby:linear\"\n  ],\n  \"mode\": \"delta\",\n  \"emitOnlyChanges\": true,\n  \"includeHiringSignals\": true,\n  \"maxJobsPerCompany\": 5,\n  \"stateStoreName\": \"northgate-ats-make-alerts\"\n}",
+        "parseResponse": true,
+        "stopOnHttpError": true,
+        "allowRedirects": false,
+        "timeout": 120
+      },
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Run ATS Jobs Delta"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Iterate dataset rows"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 4,
+              "module": "slack:CreateMessage",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "New jobs",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.recordType}}",
+                      "o": "text:equal",
+                      "b": "job"
+                    },
+                    {
+                      "a": "{{2.deltaStatus}}",
+                      "o": "text:equal",
+                      "b": "new"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "channelWType": "manualy",
+                "channel": "",
+                "text": "New job at {{2.companyName}}: {{2.title}}\n{{2.jobUrl}}",
+                "mrkdwn": false,
+                "unfurl_links": false,
+                "unfurl_media": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": -150
+                }
+              }
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 5,
+              "module": "slack:CreateMessage",
+              "version": 4,
+              "parameters": {
+                "__IMTCONN__": null
+              },
+              "filter": {
+                "name": "Hiring signals",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{2.recordType}}",
+                      "o": "text:equal",
+                      "b": "hiring_signal"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "channelWType": "manualy",
+                "channel": "",
+                "text": "Hiring signal for {{2.companyName}}: {{2.totalActiveJobs}} active, {{2.newJobsCount}} new, {{2.closedJobsCount}} closed. Full board fetched: {{2.boardFetchComplete}}",
+                "mrkdwn": false,
+                "unfurl_links": false,
+                "unfurl_media": false
+              },
+              "metadata": {
+                "designer": {
+                  "x": 900,
+                  "y": 150
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "version": 1,
+    "instant": false,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "confidential": true,
+      "dataloss": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}

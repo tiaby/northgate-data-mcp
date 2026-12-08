@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "northgate-apify": {
+      "url": "https://mcp.apify.com/?actors=northgate-data/ats-jobs-delta,northgate-data/short-video-intel,northgate-data/google-ads-intel,northgate-data/youtube-channel-outliers,northgate-data/app-reviews-intel,northgate-data/news-brand-monitor,northgate-data/site-seo-tech-intel,northgate-data/podcast-intel,northgate-data/clinical-trials-intel,northgate-data/sec-edgar-signals"
+    }
+  }
+}

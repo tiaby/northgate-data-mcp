@@ -1,0 +1,153 @@
+{
+  "name": "Northgate Data | Send a weekly Google Ads creative digest to Slack",
+  "active": false,
+  "nodes": [
+    {
+      "id": "3d43e5f9-cfb0-457f-a29b-83b3c0558972",
+      "name": "Mondays at 09:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c1e7846c-4013-4798-a9f5-ac23e0f4e32e",
+      "name": "Run Google Ads Intel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/northgate-data~google-ads-intel/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"targets\": [\n    \"stripe.com\"\n  ],\n  \"mode\": \"delta\",\n  \"emitOnlyChanges\": true,\n  \"includeIntelSummary\": true,\n  \"maxCreativesPerTarget\": 10,\n  \"proxyConfiguration\": {\n    \"useApifyProxy\": true,\n    \"apifyProxyGroups\": [\n      \"RESIDENTIAL\"\n    ]\n  },\n  \"stateStoreName\": \"northgate-google-ads-n8n-digest\"\n}",
+        "options": {
+          "timeout": 120000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "notes": "Select a Header Auth credential named Authorization with value Bearer followed by your Apify token. Set up a test run and error notifications before publishing. Recover missed deliveries from the completed Actor dataset."
+    },
+    {
+      "id": "0a34c4b1-954d-4ae4-85fd-dc56746cece2",
+      "name": "Build creative digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an Apify dataset array');\n\nconst selected = rows.filter(row =>\n  row.recordType === 'ad_intel_summary' ||\n  row.longevityTier === 'winning_30d_plus' ||\n  row.deltaStatus === 'new'\n);\nconst lines = selected.map(row => {\n  const advertiser = String(row.domain || row.advertiserName || row.advertiserId || 'Unknown advertiser').slice(0, 120);\n  if (row.recordType === 'ad_intel_summary') {\n    return advertiser + ': ' + row.totalCreativesAnalyzed + ' analyzed, ' +\n      row.newCreativesCount + ' new, ' + row.winningCreativesCount + ' observed across 30+ days';\n  }\n  const status = row.deltaStatus + (row.activeDays == null ? '' : ', ' + row.activeDays + ' days observed');\n  return advertiser + ' (' + row.format + ', ' + status + ')\\n' + String(row.adUrl || '').slice(0, 500);\n});\nconst messages = [];\nfor (let i = 0; i < lines.length; i += 5) {\n  messages.push({ json: { text: ['Google Ads creative digest', ...lines.slice(i, i + 5)].join('\\n') } });\n}\nreturn messages;"
+      }
+    },
+    {
+      "id": "54da461a-5ab4-448a-b215-4bfc779b0461",
+      "name": "Post digest to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.NORTHGATE_SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ text: $json.text, mrkdwn: false, unfurl_links: false, unfurl_media: false }) }}",
+        "options": {
+          "timeout": 15000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1100
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Mondays at 09:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Run Google Ads Intel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Google Ads Intel": {
+      "main": [
+        [
+          {
+            "node": "Build creative digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build creative digest": {
+      "main": [
+        [
+          {
+            "node": "Post digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none"
+  }
+}
