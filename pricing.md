@@ -6,7 +6,7 @@ Currency is USD. Each price applies to one occurrence of the listed event. Actor
 
 ## Verification and free-plan caps
 
-Public API pricing was checked on December 8, 2026. Where API prices were available, the table uses those rates and uses the input schemas for free-plan caps. Where the public API returned HTTP 404, the rates below are the flat prices declared in the Actor’s pricing configuration and are shown unchanged across tiers. Confirm those five planned listings and rates before purchase.
+Public API pricing was checked on December 9, 2026. Nine Actors (`ats-jobs-delta` through `clinical-trials-intel`) are publicly listed and verified against the public Store API, using live tiered rates below and input schemas for free-plan caps. `sec-edgar-signals` is pending Apify publisher identity verification (required above nine public Actors) and currently returns HTTP 404 on the public API; its rates below are the flat prices declared in the Actor’s pricing configuration and are shown unchanged across tiers until published. Confirm its live Store listing and rates before purchase.
 
 | Actor slug | Free-plan cap per run | Pricing evidence |
 | --- | --- | --- |
@@ -15,13 +15,13 @@ Public API pricing was checked on December 8, 2026. Where API prices were availa
 | [google-ads-intel](https://apify.com/northgate-data/google-ads-intel) | 2 targets × 10 creatives per target | Public API |
 | [youtube-channel-outliers](https://apify.com/northgate-data/youtube-channel-outliers) | 2 channels × 9 videos per channel | Public API |
 | [app-reviews-intel](https://apify.com/northgate-data/app-reviews-intel) | 2 apps × 10 reviews per app | Public API |
-| [news-brand-monitor](https://apify.com/northgate-data/news-brand-monitor) | 3 sources, 20 headlines total | Actor configuration, Store unverified |
-| [site-seo-tech-intel](https://apify.com/northgate-data/site-seo-tech-intel) | 3 URLs | Actor configuration, Store unverified |
-| [podcast-intel](https://apify.com/northgate-data/podcast-intel) | 2 shows total × 5 episodes per show | Actor configuration, Store unverified |
-| [clinical-trials-intel](https://apify.com/northgate-data/clinical-trials-intel) | 10 studies per query | Actor configuration, Store unverified |
-| [sec-edgar-signals](https://apify.com/northgate-data/sec-edgar-signals) | 8 filings per company and 10 results per search | Actor configuration, Store unverified |
+| [news-brand-monitor](https://apify.com/northgate-data/news-brand-monitor) | 3 sources, 20 headlines total | Public API |
+| [site-seo-tech-intel](https://apify.com/northgate-data/site-seo-tech-intel) | 3 URLs | Public API |
+| [podcast-intel](https://apify.com/northgate-data/podcast-intel) | 2 shows total × 5 episodes per show | Public API |
+| [clinical-trials-intel](https://apify.com/northgate-data/clinical-trials-intel) | 10 studies per query | Public API |
+| [sec-edgar-signals](https://apify.com/northgate-data/sec-edgar-signals) | 8 filings per company and 10 results per search | Actor configuration, pending publisher verification |
 
-Public price records for [ATS Jobs Delta](https://api.apify.com/v2/acts/northgate-data~ats-jobs-delta), [Short Video Intel](https://api.apify.com/v2/acts/northgate-data~short-video-intel), [Google Ads Intel](https://api.apify.com/v2/acts/northgate-data~google-ads-intel), [YouTube Channel Outliers](https://api.apify.com/v2/acts/northgate-data~youtube-channel-outliers), [App Reviews Intel](https://api.apify.com/v2/acts/northgate-data~app-reviews-intel).
+Public price records for [ATS Jobs Delta](https://api.apify.com/v2/acts/northgate-data~ats-jobs-delta), [Short Video Intel](https://api.apify.com/v2/acts/northgate-data~short-video-intel), [Google Ads Intel](https://api.apify.com/v2/acts/northgate-data~google-ads-intel), [YouTube Channel Outliers](https://api.apify.com/v2/acts/northgate-data~youtube-channel-outliers), [App Reviews Intel](https://api.apify.com/v2/acts/northgate-data~app-reviews-intel), [News Brand Monitor](https://api.apify.com/v2/acts/northgate-data~news-brand-monitor), [Site SEO Tech Intel](https://api.apify.com/v2/acts/northgate-data~site-seo-tech-intel), [Podcast Intel](https://api.apify.com/v2/acts/northgate-data~podcast-intel), [Clinical Trials Intel](https://api.apify.com/v2/acts/northgate-data~clinical-trials-intel).
 
 ## USD per event by tier
 
@@ -44,18 +44,18 @@ Public price records for [ATS Jobs Delta](https://api.apify.com/v2/acts/northgat
 | `app-reviews-intel` | `app-review-extracted` | App review extracted | 0.001 | 0.0009 | 0.0008 | 0.0007 | 0.0007 | 0.0007 |
 | `app-reviews-intel` | `app-review-new` | New app review (delta) | 0.0015 | 0.00135 | 0.0012 | 0.00105 | 0.00105 | 0.00105 |
 | `app-reviews-intel` | `app-intel-summary` | App complaint & version summary | 0.01 | 0.009 | 0.008 | 0.007 | 0.007 | 0.007 |
-| `news-brand-monitor` | `news-item-extracted` | News item extracted | 0.0015 | 0.0015 | 0.0015 | 0.0015 | 0.0015 | 0.0015 |
-| `news-brand-monitor` | `news-item-new` | New news item | 0.002 | 0.002 | 0.002 | 0.002 | 0.002 | 0.002 |
-| `news-brand-monitor` | `brand-signal-summary` | Brand signal summary | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 | 0.01 |
-| `site-seo-tech-intel` | `site-audited` | Site audited | 0.008 | 0.008 | 0.008 | 0.008 | 0.008 | 0.008 |
-| `site-seo-tech-intel` | `site-delta-changed` | Site changed | 0.004 | 0.004 | 0.004 | 0.004 | 0.004 | 0.004 |
-| `site-seo-tech-intel` | `audit-summary` | Portfolio summary | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 |
-| `podcast-intel` | `podcast-episode` | Podcast episode | 0.002 | 0.002 | 0.002 | 0.002 | 0.002 | 0.002 |
-| `podcast-intel` | `new-episode-delta` | New episode in delta mode | 0.001 | 0.001 | 0.001 | 0.001 | 0.001 | 0.001 |
-| `podcast-intel` | `podcast-summary` | Podcast show summary | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 |
-| `clinical-trials-intel` | `clinical-study` | Clinical study | 0.0025 | 0.0025 | 0.0025 | 0.0025 | 0.0025 | 0.0025 |
-| `clinical-trials-intel` | `study-delta-change` | New or changed study | 0.002 | 0.002 | 0.002 | 0.002 | 0.002 | 0.002 |
-| `clinical-trials-intel` | `therapeutic-summary` | Therapeutic area summary | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 |
+| `news-brand-monitor` | `news-item-extracted` | News item extracted | 0.0015 | 0.00135 | 0.0012 | 0.00105 | 0.00105 | 0.00105 |
+| `news-brand-monitor` | `news-item-new` | New news item (delta) | 0.002 | 0.0018 | 0.0016 | 0.0014 | 0.0014 | 0.0014 |
+| `news-brand-monitor` | `brand-signal-summary` | Brand event-signal summary | 0.01 | 0.009 | 0.008 | 0.007 | 0.007 | 0.007 |
+| `site-seo-tech-intel` | `site-audited` | Site audit | 0.008 | 0.0072 | 0.0064 | 0.0056 | 0.0056 | 0.0056 |
+| `site-seo-tech-intel` | `site-delta-changed` | Changed site in delta mode | 0.004 | 0.0036 | 0.0032 | 0.0028 | 0.0028 | 0.0028 |
+| `site-seo-tech-intel` | `audit-summary` | Portfolio audit summary | 0.005 | 0.0045 | 0.004 | 0.0035 | 0.0035 | 0.0035 |
+| `podcast-intel` | `podcast-episode` | Podcast episode | 0.002 | 0.0018 | 0.0016 | 0.0014 | 0.0014 | 0.0014 |
+| `podcast-intel` | `new-episode-delta` | New episode in delta mode | 0.001 | 0.0009 | 0.0008 | 0.0007 | 0.0007 | 0.0007 |
+| `podcast-intel` | `podcast-summary` | Podcast show summary | 0.005 | 0.0045 | 0.004 | 0.0035 | 0.0035 | 0.0035 |
+| `clinical-trials-intel` | `clinical-study` | Clinical study record | 0.0025 | 0.00225 | 0.002 | 0.00175 | 0.00175 | 0.00175 |
+| `clinical-trials-intel` | `study-delta-change` | New or changed study (delta) | 0.002 | 0.0018 | 0.0016 | 0.0014 | 0.0014 | 0.0014 |
+| `clinical-trials-intel` | `therapeutic-summary` | Therapeutic area summary | 0.005 | 0.0045 | 0.004 | 0.0035 | 0.0035 | 0.0035 |
 | `sec-edgar-signals` | `sec-filing` | SEC filing | 0.0025 | 0.0025 | 0.0025 | 0.0025 | 0.0025 | 0.0025 |
 | `sec-edgar-signals` | `new-filing-delta` | New filing in delta mode | 0.0015 | 0.0015 | 0.0015 | 0.0015 | 0.0015 | 0.0015 |
 | `sec-edgar-signals` | `issuer-signal-summary` | Issuer signal summary | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 | 0.005 |

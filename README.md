@@ -8,7 +8,7 @@ Ask where a competitor is hiring, which ads it has kept visible, or whether a sp
 
 ## Actor catalog
 
-Starting prices are the lowest configured event rates at the FREE pricing tier. A run can emit several chargeable event types. Free-plan caps apply per run, and the pricing sheet identifies which rates were verified against the public Store API. If a Store page is unavailable, omit that Actor from the connection until its listing is public. [Exact prices and verification status](pricing.md)
+Starting prices are the lowest configured event rates at the FREE pricing tier. A run can emit several chargeable event types. Free-plan caps apply per run, and as of December 9, 2026, nine Actors (`ats-jobs-delta` through `clinical-trials-intel`) are publicly listed and verified against the public Store API while `sec-edgar-signals` is pending Apify publisher verification. If a Store page is unavailable, omit that Actor from the connection until its listing is public. [Exact prices and verification status](pricing.md)
 
 | Actor name | Apify Store | Primary data source | Starting PPE (USD/event) | Free-plan cap per run | Use case |
 | --- | --- | --- | ---: | --- | --- |
